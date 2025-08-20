@@ -71,18 +71,23 @@ class StudentController extends Controller
     }
     public function store(Request $request)
     {
-        $validate= $request->validate([
-            'name'=>'required|string|max:100',
-            'email'=>'required|email',
-            "photo"=>"nullable|image"
+        \Log::info('Incoming request:', $request->all());
+        \Log::info('Request name: ' . $request->input('name'));
+\Log::info('Request email: ' . $request->input('email'));
+\Log::info('Has photo: ' . ($request->hasFile('photo') ? 'yes' : 'no'));
+        // return ["kdjf"=>"dkfjdk"];
+         $validate= $request->validate([
+             'name'=>'required|string|max:100',
+            'email'=>'required|email|unique:students,email',
+             "photo"=>"nullable|image"
             
-        ]);
-        if ($request->hasfile('photo'))
-        {
-            $validate['photo'] =$request->file('photo')->store('student_photos','public');
+         ]);
+         if ($request->hasfile('photo'))
+         {
+             $validate['photo'] =$request->file('photo')->store('student_photos','public');
         }
-        Student::create($validate);
-        return response()->json(['message'=>'student updated succesfully']);
+         Student::create($validate);
+         return response()->json(['message'=>'student updated succesfully']);
     }
     public function all_student(){
         return Student::all();
